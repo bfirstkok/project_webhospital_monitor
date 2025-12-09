@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}รายละเอียดผู้ป่วย{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">รายละเอียดผู้ป่วย</h2>
+
+<div class="mb-3">
+  <a href="{% url 'patients:triage_create' patient.pk %}" class="btn btn-warning">
+    ประเมินอาการล่าสุด
+  </a>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h4>{{ patient.title_th }}{{ patient.first_name_th }} {{ patient.last_name_th }}</h4>
+    <p><strong>เลขบัตรประชาชน:</strong> {{ patient.citizen_id }}</p>
+    <p><strong>เพศ:</strong> {{ patient.get_gender_display }}</p>
+    <p><strong>วันเกิด:</strong> {{ patient.birth_date }}</p>
+    <p><strong>สัญชาติ:</strong> {{ patient.nationality }}</p>
+    <p>
+      <strong>ที่อยู่:</strong>
+      {{ patient.contact_house_no }}
+      หมู่ {{ patient.contact_village_no }}
+      {{ patient.contact_road }}
+      {{ patient.contact_subdistrict }}
+      {{ patient.contact_district }}
+      {{ patient.contact_province }}
+      {{ patient.contact_postcode }}
+    </p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light">
+        ทีมดูแลผู้ป่วย
+      </div>
+      <div class="card-body">
+        <p><strong>แพทย์ประจำ:</strong> {{ patient.primary_doctor|default:"-" }}</p>
+        <p><strong>พยาบาลผู้รับผิดชอบ:</strong> {{ patient.primary_nurse|default:"-" }}</p>
+
+        <p><strong>ระดับความเร่งด่วน (ปัจจุบัน):</strong>
+          {% if patient.triage_level == "HIGH" %}
+            <span class="badge status-badge-critical">เร่งด่วน</span>
+          {% elif patient.triage_level == "MEDIUM" %}
+            <span class="badge status-badge-observe">เฝ้าระวัง</span>
+          {% else %}
+            <span class="badge status-badge-stable">ไม่เร่งด่วน</span>
+          {% endif %}
+        </p>
+
+        <hr>
+
+        <p><strong>อาการที่มาขอรับการรักษา (ล่าสุด):</strong>
+          {% if latest_triage %}
+            {{ latest_triage.symptom_text|default:"-" }}
+          {% else %}
+            -
+          {% endif %}
+        </p>
+
+        <p class="text-muted small mb-0">
+          {% if latest_triage %}
+            ประเมินล่าสุดเมื่อ: {{ latest_triage.created_at|date:"d/m/Y H:i" }}
+          {% else %}
+            ยังไม่เคยมีการประเมินอาการ
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light">
+        นัดหมายครั้งถัดไป
+      </div>
+      <div class="card-body">
+        <p><strong>วันนัด:</strong> {{ patient.next_appointment_date|default:"-" }}</p>
+        <p><strong>เวลา:</strong> {{ patient.next_appointment_time|default:"-" }}</p>
+        <p><strong>หมายเหตุ:</strong> {{ patient.next_appointment_note|default:"-" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---------- ตารางประวัติการประเมินอาการทั้งหมด ---------- #}
+<h4 class="mt-4 mb-2">ประวัติการประเมินอาการผู้ป่วย</h4>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 60px;">#</th>
+          <th>วันที่ประเมิน</th>
+          <th>อาการที่แจ้ง</th>
+          <th>Pain</th>
+          <th>FBS</th>
+          <th>BP</th>
+          <th>ระดับเร่งด่วน</th>
+          <th>ปลายทาง</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tri in triages %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ tri.created_at|date:"d/m/Y H:i" }}</td>
+            <td class="small">
+              {{ tri.symptom_text|default:"-"|truncatechars:80 }}
+            </td>
+            <td>{{ tri.pain_score|default:"-" }}</td>
+            <td>{{ tri.fbs|default:"-" }}</td>
+            <td>
+              {% if tri.systolic_bp or tri.diastolic_bp %}
+                {{ tri.systolic_bp|default:"-" }}/{{ tri.diastolic_bp|default:"-" }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>
+              {% if tri.severity == "HIGH" %}
+                <span class="badge status-badge-critical">เร่งด่วน</span>
+              {% elif tri.severity == "MEDIUM" %}
+                <span class="badge status-badge-observe">เฝ้าระวัง</span>
+              {% else %}
+                <span class="badge status-badge-stable">ไม่เร่งด่วน</span>
+              {% endif %}
+            </td>
+            <td class="small">
+              {% if tri.destination == "ER" %}
+                ER ฉุกเฉิน
+              {% elif tri.destination == "OPD_RED" %}
+                OPD เร่งด่วน (แดง)
+              {% elif tri.destination == "OPD_YELLOW" %}
+                OPD เฝ้าระวัง (เหลือง)
+              {% else %}
+                OPD ปกติ (เขียว)
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">
+              ยังไม่มีประวัติการประเมินอาการของผู้ป่วยรายนี้
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

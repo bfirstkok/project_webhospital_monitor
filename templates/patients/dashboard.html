@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}แดชบอร์ดพยาบาล{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">แดชบอร์ดพยาบาล</h2>
+
+{# ---------- Card แสดงสรุปจำนวนผู้ป่วย ---------- #}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">ผู้ป่วยทั้งหมด</div>
+        <div class="h4 mb-0">{{ total_patients }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">ไม่เร่งด่วน</div>
+        <div class="h4 mb-1">{{ stable_count }}</div>
+        <span class="badge status-badge-stable">เขียว</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">เฝ้าระวัง</div>
+        <div class="h4 mb-1">{{ observe_count }}</div>
+        <span class="badge status-badge-observe">เหลือง</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">เร่งด่วน / วิกฤต</div>
+        <div class="h4 mb-1">{{ critical_count }}</div>
+        <span class="badge status-badge-critical">แดง</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {# ---------- ตารางผู้ป่วยที่ต้องเฝ้าระวัง / เร่งด่วน ---------- #}
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span>เคสที่ต้องเฝ้าระวัง / เร่งด่วน</span>
+        <a href="{% url 'patients:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+          ดูรายชื่อทั้งหมด
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>ผู้ป่วย</th>
+              <th style="width: 120px;">ระดับเร่งด่วน</th>
+              <th style="width: 110px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in urgent_patients %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                  <div class="fw-semibold">
+                    {{ p.title_th }}{{ p.first_name_th }} {{ p.last_name_th }}
+                  </div>
+                  <div class="small text-muted">
+                    HN: {{ p.id }} · {{ p.citizen_id }}
+                  </div>
+                </td>
+                <td>
+                  {% if p.triage_level == "HIGH" %}
+                    <span class="badge status-badge-critical">เร่งด่วน</span>
+                  {% elif p.triage_level == "MEDIUM" %}
+                    <span class="badge status-badge-observe">เฝ้าระวัง</span>
+                  {% else %}
+                    <span class="badge status-badge-stable">ไม่เร่งด่วน</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'patients:patient_detail' p.id %}"
+                     class="btn btn-sm btn-outline-primary">
+                    ดูรายละเอียด
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-3 text-muted">
+                  ยังไม่มีผู้ป่วยที่อยู่ในกลุ่มเฝ้าระวัง/เร่งด่วน
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- ตารางประเมินอาการล่าสุด 10 เคส ---------- #}
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light">
+        ประเมินอาการล่าสุด
+      </div>
+      <div class="card-body p-0">
+        <table class="table mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>เวลา</th>
+              <th>ผู้ป่วย</th>
+              <th style="width: 110px;">ระดับ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tri in latest_triages %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td class="small">
+                  {{ tri.created_at|date:"d/m/Y H:i" }}
+                </td>
+                <td>
+                  <div class="fw-semibold">
+                    {{ tri.patient.title_th }}{{ tri.patient.first_name_th }} {{ tri.patient.last_name_th }}
+                  </div>
+                  <div class="small text-muted">
+                    {{ tri.symptom_text|default:"-"|truncatechars:40 }}
+                  </div>
+                </td>
+                <td>
+                  {% if tri.severity == "HIGH" %}
+                    <span class="badge status-badge-critical">เร่งด่วน</span>
+                  {% elif tri.severity == "MEDIUM" %}
+                    <span class="badge status-badge-observe">เฝ้าระวัง</span>
+                  {% else %}
+                    <span class="badge status-badge-stable">ไม่เร่งด่วน</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-3 text-muted">
+                  ยังไม่มีข้อมูลการประเมินอาการ
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

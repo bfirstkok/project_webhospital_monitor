@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}รายชื่อผู้ป่วย{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">รายชื่อผู้ป่วยในระบบ</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <!-- ฟอร์มค้นหา / กรอง -->
+  <form class="d-flex gap-2" method="get">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      class="form-control"
+      placeholder="ค้นหาจากชื่อ / นามสกุล / เลขบัตรประชาชน"
+      style="max-width: 320px;"
+    />
+
+    <select name="status" class="form-select" style="max-width: 200px;">
+      <option value="">สถานะทั้งหมด</option>
+      <option value="STABLE"   {% if status == "STABLE" %}selected{% endif %}>คงที่</option>
+      <option value="OBSERVE"  {% if status == "OBSERVE" %}selected{% endif %}>เฝ้าระวัง</option>
+      <option value="CRITICAL" {% if status == "CRITICAL" %}selected{% endif %}>วิกฤต</option>
+    </select>
+
+    <button class="btn btn-outline-primary">ค้นหา</button>
+  </form>
+
+  <a href="{% url 'patients:patient_create' %}" class="btn btn-primary">
+    + เพิ่มผู้ป่วยใหม่
+  </a>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-success py-2">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 60px;">#</th>
+          <th scope="col">HN</th>
+          <th>ผู้ป่วย</th>
+          <th>เลขบัตรประชาชน</th>
+          <th>ที่อยู่</th>
+          <th>เบอร์ติดต่อ</th>
+          <th style="width: 120px;">สถานะ</th>
+          <th style="width: 160px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in patients %}
+        <tr>
+          <!-- ลำดับ -->
+          <td>{{ forloop.counter }}</td>
+
+          <!-- HN -->
+          <td>{{ p.patient_code|default:"-" }}</td>
+
+          <!-- ข้อมูลผู้ป่วย + avatar -->
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="patient-avatar">
+                {{ p.first_name_th|default:"?"|first }}{{ p.last_name_th|default:"?"|first }}
+              </div>
+              <div>
+                <div class="fw-semibold">
+                  {{ p.title_th }}{{ p.first_name_th }} {{ p.last_name_th }}
+                </div>
+                <div class="text-muted small">
+                  {{ p.birth_date|date:"M. d, Y" }} · {{ p.get_gender_display }}
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <!-- เลขบัตรประชาชน -->
+          <td>{{ p.citizen_id }}</td>
+
+          <!-- ที่อยู่ -->
+          <td class="text-muted small">
+            {{ p.contact_house_no }}
+            {{ p.contact_road }}
+            {{ p.contact_subdistrict }},
+            {{ p.contact_district }},
+            {{ p.contact_province }}
+            {{ p.contact_postcode }}
+          </td>
+
+          <!-- เบอร์ติดต่อ -->
+          <td>
+            <div class="small">{{ p.phone_mobile_1 }}</div>
+            {% if p.phone_mobile_2 %}
+              <div class="text-muted small">สำรอง: {{ p.phone_mobile_2 }}</div>
+            {% endif %}
+          </td>
+
+          <!-- สถานะอาการ -->
+          <td>
+            {% if p.status == "STABLE" %}
+              <span class="badge status-badge-stable">คงที่</span>
+            {% elif p.status == "OBSERVE" %}
+              <span class="badge status-badge-observe">เฝ้าระวัง</span>
+            {% elif p.status == "CRITICAL" %}
+              <span class="badge status-badge-critical">วิกฤต</span>
+            {% else %}
+              <span class="badge bg-secondary">ไม่ระบุ</span>
+            {% endif %}
+          </td>
+
+          <!-- ปุ่มจัดการ -->
+          <td class="text-end">
+            <a href="{% url 'patients:patient_detail' p.id %}"
+               class="btn btn-sm btn-outline-primary">
+              ดูรายละเอียด
+            </a>
+            <a href="{% url 'patients:patient_update' p.id %}"
+               class="btn btn-sm btn-outline-secondary">
+              แก้ไข
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">
+            ยังไม่มีข้อมูลผู้ป่วยในระบบ
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

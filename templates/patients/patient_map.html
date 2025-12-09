@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}แผนที่ผู้ป่วย{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">แผนที่ติดตามตำแหน่งผู้ป่วย</h2>
+
+<div id="map" style="height: 600px;" class="mb-3 border rounded"></div>
+
+<!-- Leaflet CSS & JS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    // ตั้งค่าตำแหน่งเริ่มต้น (สมมติ ขอนแก่น)
+    const map = L.map("map").setView([16.4419, 102.835], 12);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap contributors",
+    }).addTo(map);
+
+    try {
+      const res = await fetch("{% url 'patients:patient_locations_api' %}");
+      const patients = await res.json();
+
+      patients.forEach((p) => {
+        if (p.latitude && p.longitude) {
+          const marker = L.marker([p.latitude, p.longitude]).addTo(map);
+          marker.bindPopup(`
+            <b>${p.full_name}</b><br/>
+            พิกัด: ${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}<br/>
+            <a href="/patients/${p.id}/">ดูรายละเอียด</a>
+          `);
+        }
+      });
+    } catch (err) {
+      console.error("โหลดข้อมูลผู้ป่วยไม่สำเร็จ", err);
+      alert("ไม่สามารถโหลดข้อมูลตำแหน่งผู้ป่วยได้");
+    }
+  });
+</script>
+{% endblock %}

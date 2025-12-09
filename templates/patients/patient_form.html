@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if mode == "create" %}เพิ่มผู้ป่วยใหม่{% else %}แก้ไขข้อมูลผู้ป่วย{% endif %}
+{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">
+  {% if mode == "create" %}เพิ่มผู้ป่วยใหม่{% else %}แก้ไขข้อมูลผู้ป่วย{% endif %}
+</h2>
+
+{% if form.errors %}
+  <div class="alert alert-danger">
+    <strong>กรุณาตรวจสอบข้อมูลให้ครบถ้วน:</strong>
+    <ul class="mt-2 mb-0">
+      {% for field in form %}
+        {% if field.errors %}
+          <li>
+            <strong>{{ field.label }}:</strong>
+            {{ field.errors|join:", " }}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="row g-4">
+    <!-- คอลัมน์ซ้าย -->
+    <div class="col-lg-6">
+      <div class="card section-card shadow-sm mb-4">
+        <div class="card-header">
+          📂 ระบุข้อมูลส่วนบุคคล
+        </div>
+        <div class="card-body bg-light-subtle">
+          <div class="alert alert-warning py-2 px-3 small mb-4">
+            <strong>คำแนะนำ:</strong> กรุณาระบุข้อมูลตามความเป็นจริงเพื่อประโยชน์ต่อการรักษา
+          </div>
+
+          <div class="row g-3 form-group-animated">
+            <!-- แถว 1 -->
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">เลขบัตรประชาชน *</label>
+              {{ form.citizen_id }}
+              <div class="invalid-feedback">กรุณากรอกเลขบัตรประชาชน</div>
+            </div>
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">คำนำหน้า *</label>
+              {{ form.title_th }}
+              <div class="invalid-feedback">กรุณาเลือกคำนำหน้า</div>
+            </div>
+
+            <!-- แถว 2 -->
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">ชื่อ *</label>
+              {{ form.first_name_th }}
+              <div class="invalid-feedback">กรุณากรอกชื่อ</div>
+            </div>
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">นามสกุล *</label>
+              {{ form.last_name_th }}
+              <div class="invalid-feedback">กรุณากรอกนามสกุล</div>
+            </div>
+
+            <!-- แถว 3 -->
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">เพศ *</label>
+              {{ form.gender }}
+              <div class="invalid-feedback">เลือกเพศ</div>
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">วัน/เดือน/ปีเกิด *</label>
+              {{ form.birth_date }}
+              <div class="invalid-feedback">เลือกวันเกิด</div>
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">สัญชาติ *</label>
+              {{ form.nationality }}
+              <div class="invalid-feedback">กรุณากรอกสัญชาติ</div>
+            </div>
+
+            <!-- แถว 4 -->
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">ประเทศที่เกิด *</label>
+              {{ form.birth_country }}
+              <div class="invalid-feedback">กรุณากรอกประเทศที่เกิด</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">จังหวัดที่เกิด</label>
+              {{ form.birth_province }}
+            </div>
+
+            <!-- แถว 5 -->
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">สถานะภาพสมรส *</label>
+              {{ form.marital_status }}
+              <div class="invalid-feedback">กรุณาเลือกสถานะสมรส</div>
+            </div>
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">หมู่เลือด *</label>
+              {{ form.blood_group }}
+              <div class="invalid-feedback">กรุณาเลือกหมู่เลือด</div>
+            </div>
+
+            <!-- แถว 6 -->
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">ศาสนา *</label>
+              {{ form.religion }}
+              <div class="invalid-feedback">กรุณากรอกศาสนา</div>
+            </div>
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">ระดับการศึกษาสูงสุด *</label>
+              {{ form.education_level }}
+              <div class="invalid-feedback">กรุณาเลือกระดับการศึกษา</div>
+            </div>
+
+            <!-- แถว 7 -->
+            <div class="col-12" data-required="true">
+              <label class="form-label">อาชีพ *</label>
+              {{ form.occupation }}
+              <div class="invalid-feedback">กรุณากรอกอาชีพ</div>
+            </div>
+
+            <!-- แถว 8 -->
+            <div class="col-12">
+              <label class="form-label">ประวัติการแพ้ (ยา/อาหาร/อื่น ๆ)</label>
+              {{ form.allergy_history }}
+            </div>
+
+            <!-- แถว 9 -->
+            <div class="col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล บิดา</label>
+              {{ form.father_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล มารดา</label>
+              {{ form.mother_name }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- คอลัมน์ขวา -->
+    <div class="col-lg-6">
+      <!-- การติดต่อ -->
+      <div class="card section-card shadow-sm mb-4">
+        <div class="card-header">
+          🏠 ระบุข้อมูลการติดต่อ
+        </div>
+        <div class="card-body bg-light-subtle form-group-animated">
+          <div class="row g-3">
+            <!-- แถว 1 -->
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">บ้านเลขที่ (ที่ติดต่อได้) *</label>
+              {{ form.contact_house_no }}
+              <div class="invalid-feedback">กรุณากรอกบ้านเลขที่</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">หมู่ที่</label>
+              {{ form.contact_village_no }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">ซอย</label>
+              {{ form.contact_soi }}
+            </div>
+
+            <!-- แถว 2 -->
+            <div class="col-md-4">
+              <label class="form-label">ถนน</label>
+              {{ form.contact_road }}
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">จังหวัด *</label>
+              {{ form.contact_province }}
+              <div class="invalid-feedback">กรุณาเลือกจังหวัด</div>
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">อำเภอ/เขต *</label>
+              {{ form.contact_district }}
+              <div class="invalid-feedback">กรุณาเลือกอำเภอ</div>
+            </div>
+
+            <!-- แถว 3 -->
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">ตำบล/แขวง *</label>
+              {{ form.contact_subdistrict }}
+              <div class="invalid-feedback">กรุณาเลือกตำบล</div>
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">รหัสไปรษณีย์ *</label>
+              {{ form.contact_postcode }}
+              <div class="invalid-feedback">กรุณากรอกรหัสไปรษณีย์</div>
+            </div>
+            <div class="col-md-4" data-required="true">
+              <label class="form-label">เบอร์มือถือ #1 *</label>
+              {{ form.phone_mobile_1 }}
+              <div class="invalid-feedback">กรุณากรอกเบอร์มือถือ</div>
+            </div>
+
+            <!-- แถว 4 -->
+            <div class="col-md-4">
+              <label class="form-label">เบอร์มือถือ #2</label>
+              {{ form.phone_mobile_2 }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">เบอร์บ้าน</label>
+              {{ form.phone_home }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">เบอร์ที่ทำงาน</label>
+              {{ form.phone_work }}
+            </div>
+
+            <!-- แถว 5 -->
+            <div class="col-md-6">
+              <label class="form-label">E-mail</label>
+              {{ form.email }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ฉุกเฉิน + สถานะ -->
+      <div class="card section-card shadow-sm mb-4">
+        <div class="card-header">
+          🎉 ข้อมูลผู้ติดต่อกรณีฉุกเฉิน & สถานะผู้ป่วย
+        </div>
+        <div class="card-body bg-light-subtle form-group-animated">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล ผู้ติดต่อฉุกเฉิน</label>
+              {{ form.emergency_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">เกี่ยวข้องเป็น</label>
+              {{ form.emergency_relation }}
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">มือถือ #1 (ฉุกเฉิน)</label>
+              {{ form.emergency_phone1 }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">มือถือ #2 (ฉุกเฉิน)</label>
+              {{ form.emergency_phone2 }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">เบอร์บ้าน (ฉุกเฉิน)</label>
+              {{ form.emergency_phone_home }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">เบอร์ที่ทำงาน (ฉุกเฉิน)</label>
+              {{ form.emergency_phone_work }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">E-mail ผู้ติดต่อฉุกเฉิน</label>
+              {{ form.emergency_email }}
+            </div>
+
+            <div class="col-md-6" data-required="true">
+              <label class="form-label">สถานะอาการ *</label>
+              {{ form.status }}
+              <div class="invalid-feedback">กรุณาเลือกสถานะอาการ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ปุ่ม -->
+  <div class="d-flex justify-content-between mb-4">
+    <a href="{% url 'patients:patient_list' %}" class="btn btn-outline-secondary">ยกเลิก</a>
+    <button type="submit" class="btn btn-primary px-4">
+      {% if mode == "create" %}บันทึกผู้ป่วย{% else %}บันทึกการแก้ไข{% endif %}
+    </button>
+  </div>
+</form>
+
+<script>
+  // === ดึงข้อมูลจังหวัด/อำเภอ/ตำบลจาก GitHub ===
+  const API_BASE =
+    "https://raw.githubusercontent.com/kongvut/thai-province-data/refs/heads/master/api/latest";
+
+  let TH_PROVINCES = [];
+  let TH_DISTRICTS = [];
+  let TH_SUBDISTRICTS = [];
+
+  async function loadThaiGeo() {
+    try {
+      const [pRes, dRes, sRes] = await Promise.all([
+        fetch(`${API_BASE}/province.json`),
+        fetch(`${API_BASE}/district.json`),
+        fetch(`${API_BASE}/sub_district.json`),
+      ]);
+
+      TH_PROVINCES   = await pRes.json();   // [{id, name_th, ...}]
+      TH_DISTRICTS   = await dRes.json();   // [{id, name_th, province_id, ...}]
+      TH_SUBDISTRICTS = await sRes.json();  // [{id, name_th, district_id, zip_code, ...}]
+
+      initThaiAddress();
+    } catch (err) {
+      console.error("โหลดข้อมูลจังหวัด/อำเภอ/ตำบลไม่สำเร็จ", err);
+    }
+  }
+
+  function initThaiAddress() {
+    const provinceSel    = document.getElementById("id_contact_province");
+    const districtSel    = document.getElementById("id_contact_district");
+    const subdistrictSel = document.getElementById("id_contact_subdistrict");
+
+    if (!provinceSel || !districtSel || !subdistrictSel) return;
+
+    // ล้าง options เดิมที่มาจาก Django
+    provinceSel.innerHTML    = '<option value="">-- เลือกจังหวัด --</option>';
+    districtSel.innerHTML    = '<option value="">-- เลือกอำเภอ/เขต --</option>';
+    subdistrictSel.innerHTML = '<option value="">-- เลือกตำบล/แขวง --</option>';
+
+    // เติมจังหวัดทั้งหมด (เรียงตามชื่อ)
+    TH_PROVINCES.sort((a, b) => a.name_th.localeCompare(b.name_th))
+      .forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;          // เก็บ id ไว้ใช้งานต่อ
+        opt.textContent = p.name_th;
+        provinceSel.appendChild(opt);
+      });
+
+    // เมื่อเปลี่ยนจังหวัด → เติมอำเภอ
+    provinceSel.addEventListener("change", () => {
+      const provinceId = Number(provinceSel.value);
+
+      districtSel.innerHTML    = '<option value="">-- เลือกอำเภอ/เขต --</option>';
+      subdistrictSel.innerHTML = '<option value="">-- เลือกตำบล/แขวง --</option>';
+
+      if (!provinceId) return;
+
+      const districts = TH_DISTRICTS
+        .filter(d => d.province_id === provinceId)
+        .sort((a, b) => a.name_th.localeCompare(b.name_th));
+
+      districts.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name_th;
+        districtSel.appendChild(opt);
+      });
+    });
+
+    // เมื่อเปลี่ยนอำเภอ/เขต → เติมตำบล + ใส่รหัสไปรษณีย์อัตโนมัติ
+    districtSel.addEventListener("change", () => {
+      const districtId = Number(districtSel.value);
+
+      subdistrictSel.innerHTML =
+        '<option value="">-- เลือกตำบล/แขวง --</option>';
+
+      if (!districtId) return;
+
+      const subs = TH_SUBDISTRICTS
+        .filter(s => s.district_id === districtId)
+        .sort((a, b) => a.name_th.localeCompare(b.name_th));
+
+      subs.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.name_th;      // เก็บชื่อไทย
+        opt.textContent = s.name_th;
+        subdistrictSel.appendChild(opt);
+      });
+
+      const postcodeInput = document.getElementById("id_contact_postcode");
+      if (postcodeInput && subs.length > 0 && subs[0].zip_code) {
+        postcodeInput.value = subs[0].zip_code;
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadThaiGeo(); // เริ่มโหลดข้อมูลเมือหน้า ready
+  });
+</script>
+
+{% endblock %}
